@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI热点日报</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 16px 32px;
+            background-color: #f2f4f7;
+            color: #1f2937;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            text-align: center;
+            color: #1d4ed8;
+            font-size: clamp(30px, 6vw, 44px);
+            line-height: 1.15;
+        }
+
+        .subtitle {
+            margin: 0 0 8px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* 上次更新时间 */
+        .updated-at {
+            margin: 0 0 16px;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        /* 通用面板卡片 */
+        .panel {
+            margin-bottom: 12px;
+            padding: 12px 16px;
+            background-color: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .panel-head.no-margin {
+            margin-bottom: 0;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .panel-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* 生成指令 Prompt 展示区 */
+        .prompt {
+            margin: 0;
+            padding: 10px 12px;
+            background-color: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #374151;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        /* JSON 输入框 */
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #1f2937;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 72px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-ghost {
+            background-color: #ffffff;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        .btn-ghost:hover {
+            background-color: #eff6ff;
+        }
+
+        /* 提示信息 */
+        .message {
+            margin: 8px 0 0;
+            padding: 8px 10px;
+            border-radius: 9px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.error {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .message.success {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        /* 热点卡片 */
+        .card {
+            margin-bottom: 12px;
+            padding: 16px;
+            background-color: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .num {
+            flex: none;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background-color: #e8efff;
+            color: #1d4ed8;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 16px;
+            line-height: 1.4;
+            font-weight: 700;
+        }
+
+        .summary {
+            margin: 8px 0 10px 38px;
+            color: #4b5563;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .link {
+            display: inline-block;
+            margin-left: 38px;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .link:hover {
+            text-decoration: underline;
+        }
+
+        /* 无效链接的兜底样式 */
+        .link-invalid {
+            color: #9ca3af;
+            cursor: default;
+        }
+
+        .link-invalid:hover {
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 16px 12px 24px;
+            }
+
+            .panel {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            .summary,
+            .link {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI热点日报</h1>
+        <p class="subtitle">2026年 AI交付练习 · 每日5条</p >
+        <p id="updatedAt" class="updated-at" hidden></p >
+
+        <!-- 生成指令 Prompt：默认折叠，节省首屏空间 -->
+        <section class="panel">
+            <div class="panel-head no-margin">
+                <span class="panel-title">生成指令 Prompt</span>
+                <div class="panel-btns">
+                    <button id="togglePromptBtn" class="btn btn-ghost" type="button">展开查看</button>
+                    <button id="copyBtn" class="btn btn-ghost" type="button">复制指令</button>
+                </div>
+            </div>
+            <pre id="promptText" class="prompt" hidden style="margin-top: 8px;"></pre>
+        </section>
+
+        <!-- JSON 输入区 -->
+        <section class="panel">
+            <label class="panel-title" for="jsonInput">粘贴 AI 生成的 JSON 热点数据</label>
+            <textarea id="jsonInput" rows="3" placeholder="粘贴 AI 生成的 JSON 热点数据" style="margin-top: 6px;"></textarea>
+            <div class="actions">
+                <button id="updateBtn" class="btn btn-primary" type="button">更新日报</button>
+                <button id="resetBtn" class="btn btn-ghost" type="button">恢复示例</button>
+            </div>
+            <p id="message" class="message" role="status" hidden></p >
+        </section>
+
+        <!-- 热点卡片列表（由 JS 渲染） -->
+        <div id="cardList"></div>
+    </div>
+    <script>
+        /* ===================== 常量数据 ===================== */
+
+        // localStorage 存储键
+        const STORAGE_KEY = 'ai_daily_hotspots_v1';
+
+        // 给用户复制给 AI 的生成指令
+        const PROMPT_TEXT = `请生成今日 5 条 AI 领域热点，并严格按以下 JSON 数组格式输出，不要输出任何解释、标题或 Markdown 代码块标记：
+[
+  {"title": "热点标题", "summary": "一句话摘要", "url": "https://example.com"}
+]
+要求：
+1. 数组恰好包含 5 个对象；
+2. 每个对象只包含 title、summary、url 三个字段，值均为非空字符串；
+3. url 必须是可访问的 http 或 https 链接；
+4. 标题简洁，摘要不超过 50 字；
+5. 内容为今日 AI 领域的热点新闻。`;
+
+        // 示例热点数据（url 用 # 占位）
+        const DEMO_DATA = [
+            {
+                title: 'OpenAI 推出新一代推理模型',
+                summary: '在数学与代码任务上表现提升，并强化了多步推理能力。',
+                url: '#'
+            },
+            {
+                title: 'Google Gemini 更新多模态能力',
+                summary: '视频理解与长上下文处理进一步增强，面向开发者开放新接口。',
+                url: '#'
+            },
+            {
+                title: 'Anthropic 发布 Claude 编程助手更新',
+                summary: '代码审查、重构与测试生成能力提升，适合团队协作场景。',
+                url: '#'
+            },
+            {
+                title: '开源大模型生态持续升温',
+                summary: '多个社区模型在轻量部署与中文任务上取得进展。',
+                url: '#'
+            },
+            {
+                title: 'AI Agent 加速进入企业流程',
+                summary: '客服、数据分析与自动化办公成为首批落地场景。',
+                url: '#'
+            }
+        ];
+
+        /* ===================== DOM 引用 ===================== */
+
+        const promptTextEl = document.getElementById('promptText');
+        const togglePromptBtn = document.getElementById('togglePromptBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        const jsonInput = document.getElementById('jsonInput');
+        const updateBtn = document.getElementById('updateBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const messageEl = document.getElementById('message');
+        const cardListEl = document.getElementById('cardList');
+        const updatedAtEl = document.getElementById('updatedAt');
+
+        /* ===================== 工具函数 ===================== */
+
+        // 显示提示信息（type: 'error' | 'success'）
+        function showMessage(text, type) {
+            messageEl.textContent = text;
+            messageEl.className = 'message ' + type;
+            messageEl.hidden = false;
+        }
+
+        // 显示“上次更新时间”
+        function showUpdatedAt(timestamp) {
+            const date = new Date(timestamp);
+            const text = isNaN(date.getTime())
+                ? '上次更新时间：未知'
+                : '上次更新时间：' + date.toLocaleString('zh-CN', { hour12: false });
+            updatedAtEl.textContent = text;
+            updatedAtEl.hidden = false;
+        }
+
+        // 隐藏“上次更新时间”
+        function hideUpdatedAt() {
+            updatedAtEl.hidden = true;
+            updatedAtEl.textContent = '';
+        }
+
+        // 链接安全校验：只允许 http/https 链接或 #，返回合法地址或 null
+        function toSafeUrl(raw) {
+            const url = String(raw).trim();
+            if (url === '#') {
+                return '#';
+            }
+            if (/^https?:\/\/\S+$/i.test(url)) {
+                return url;
+            }
+            return null;
+        }
+
+        // 校验解析后的数据结构是否合法
+        function validateItems(data) {
+            if (!Array.isArray(data)) {
+                return {
+                    ok: false,
+                    error: 'JSON 顶层必须是一个数组，例如：[{"title":"标题","summary":"摘要","url":"https://example.com"}]'
+                };
+            }
+
+            if (data.length === 0) {
+                return { ok: false, error: '数组是空的，请至少提供 1 条热点数据。' };
+            }
+
+            for (let i = 0; i < data.length; i++) {
+                const item = data[i];
+                const pos = i + 1;
+
+                if (item === null || typeof item !== 'object' || Array.isArray(item)) {
+                    return { ok: false, error: '第 ' + pos + ' 项必须是一个对象。' };
+                }
+
+                const fields = ['title', 'summary', 'url'];
+                for (let j = 0; j < fields.length; j++) {
+                    const key = fields[j];
+                    if (typeof item[key] !== 'string' || item[key].trim() === '') {
+                        return {
+                            ok: false,
+                            error: '第 ' + pos + ' 项缺少有效的 ' + key + ' 字段（需要非空字符串）。'
+                        };
+                    }
+                }
+
+                if (!toSafeUrl(item.url)) {
+                    return {
+                        ok: false,
+                        error: '第 ' + pos + ' 项的 url 只能是 http/https 链接或 #，请检查链接格式。'
+                    };
+                }
+            }
+
+            return { ok: true };
+        }
+
+        /* ===================== localStorage 读写 ===================== */
+
+        // 保存当前数据和时间戳到 localStorage
+        function saveToStorage(items, timestamp) {
+            try {
+                const payload = {
+                    items: items,
+                    updatedAt: timestamp
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                return true;
+            } catch (err) {
+                // localStorage 不可用或写入失败时静默降级，不影响页面使用
+                return false;
+            }
+        }
+
+        // 从 localStorage 读取数据，返回 { items, updatedAt } 或 null
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    return null;
+                }
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
+                    return null;
+                }
+                // 再次做结构校验，防止缓存被手动改坏
+                const result = validateItems(parsed.items);
+                if (!result.ok) {
+                    return null;
+                }
+                return {
+                    items: parsed.items,
+                    updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : Date.now()
+                };
+            } catch (err) {
+                return null;
+            }
+        }
+
+        // 清除 localStorage 缓存
+        function clearStorage() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (err) {
+                // 忽略
+            }
+        }
+
+        /* ===================== 卡片渲染 ===================== */
+
+        // 渲染卡片列表：全部使用 DOM API + textContent，避免 XSS 注入
+        function renderCards(items) {
+            cardListEl.textContent = '';
+
+            items.forEach(function (item, index) {
+                const card = document.createElement('article');
+                card.className = 'card';
+
+                const head = document.createElement('div');
+                head.className = 'card-head';
+
+                const num = document.createElement('span');
+                num.className = 'num';
+                num.textContent = String(index + 1);
+
+                const title = document.createElement('h2');
+                title.className = 'title';
+                title.textContent = item.title;
+
+                head.appendChild(num);
+                head.appendChild(title);
+                card.appendChild(head);
+
+                const summary = document.createElement('p');
+                summary.className = 'summary';
+                summary.textContent = item.summary;
+                card.appendChild(summary);
+
+                const safeUrl = toSafeUrl(item.url);
+                if (safeUrl) {
+                    const link = document.createElement('a');
+                    link.className = 'link';
+                    link.href = safeUrl;
+                    link.textContent = '查看来源';
+                    if (safeUrl !== '#') {
+                        link.target = '_blank';
+                        link.rel = 'noopener noreferrer';
+                    }
+                    card.appendChild(link);
+                } else {
+                    const invalid = document.createElement('span');
+                    invalid.className = 'link link-invalid';
+                    invalid.textContent = '来源链接无效';
+                    card.appendChild(invalid);
+                }
+
+                cardListEl.appendChild(card);
+            });
+        }
+
+        /* ===================== 初始化 ===================== */
+
+        promptTextEl.textContent = PROMPT_TEXT;
+
+        // 优先从 localStorage 恢复上次数据
+        (function init() {
+            const cached = loadFromStorage();
+            if (cached) {
+                renderCards(cached.items);
+                showUpdatedAt(cached.updatedAt);
+            } else {
+                renderCards(DEMO_DATA);
+                hideUpdatedAt();
+            }
+        })();
+
+        /* ===================== 事件处理 ===================== */
+
+        // 展开/收起 Prompt
+        togglePromptBtn.addEventListener('click', function () {
+            const isHidden = promptTextEl.hidden;
+            promptTextEl.hidden = !isHidden;
+            togglePromptBtn.textContent = isHidden ? '收起指令' : '展开查看';
+        });
+
+        // 一键复制 Prompt
+        copyBtn.addEventListener('click', async function () {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(PROMPT_TEXT);
+                } else {
+                    const temp = document.createElement('textarea');
+                    temp.value = PROMPT_TEXT;
+                    temp.style.position = 'fixed';
+                    temp.style.top = '-1000px';
+                    temp.style.opacity = '0';
+                    document.body.appendChild(temp);
+                    temp.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(temp);
+                }
+                copyBtn.textContent = '已复制 ✓';
+                setTimeout(function () {
+                    copyBtn.textContent = '复制指令';
+                }, 1600);
+            } catch (err) {
+                showMessage('复制失败，请手动展开指令文本进行复制。', 'error');
+            }
+        });
+
+        // 更新日报：解析 → 校验 → 渲染 → 保存到 localStorage
+        updateBtn.addEventListener('click', function () {
+            const raw = jsonInput.value.trim();
+
+            if (!raw) {
+                showMessage('请先在文本框中粘贴 JSON 数据，或点击“恢复示例”。', 'error');
+                return;
+            }
+
+            let parsed;
+            try {
+                parsed = JSON.parse(raw);
+            } catch (err) {
+                showMessage('JSON 解析失败：' + err.message + '。请检查括号、引号和逗号是否成对，并确认没有多余文字或 Markdown 代码块标记。', 'error');
+                return;
+            }
+
+            const result = validateItems(parsed);
+            if (!result.ok) {
+                showMessage('格式校验未通过：' + result.error, 'error');
+                return;
+            }
+
+            renderCards(parsed);
+
+            // 渲染成功后保存数据和时间戳
+            const now = Date.now();
+            const saved = saveToStorage(parsed, now);
+            showUpdatedAt(now);
+            showMessage(
+                '已更新 ' + parsed.length + ' 条热点。' +
+                (saved ? '已保存到本地，刷新后仍然保留。' : '本地存储不可用，刷新后不会保留。'),
+                'success'
+            );
+        });
+
+        // 恢复示例：清除缓存并恢复默认 5 条示例
+        resetBtn.addEventListener('click', function () {
+            jsonInput.value = '';
+            clearStorage();
+            hideUpdatedAt();
+            renderCards(DEMO_DATA);
+            showMessage('已清除本地缓存并恢复示例数据。', 'success');
+        });
+    </script>
+</body>
+</html>
